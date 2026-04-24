@@ -4,7 +4,7 @@ import { CREATE_TODO_REQUEST, CREATE_TODO_RESPONSE, DELETE_TODO_REQUEST, DELETE_
 
 export const todoApi = createApi({
     reducerPath: "todoApi",
-    baseQuery: fetchBaseQuery({ baseUrl: `${env.LOCAL_URL}/api/todo` }),
+    baseQuery: fetchBaseQuery({ baseUrl: `${env.APP_URL}/api/todo` }),
     tagTypes: ["todo"],
     endpoints: (builder) => {
         return {
@@ -30,7 +30,7 @@ export const todoApi = createApi({
             updateTodo: builder.mutation<UPDATE_TODO_RESPONSE, UPDATE_TODO_REQUEST>({
                 query: userData => {
                     return {
-                        url: "/update/" + userData.id,
+                        url: "/update/" + userData._id,
                         method: "PUT",
                         body: userData
                     }
@@ -55,5 +55,6 @@ export const {
     useGetTodosQuery,
     useAddTodoMutation,
     useUpdateTodoMutation,
-    useDeleteTodoMutation
+    useDeleteTodoMutation,
+    useLazyGetTodosQuery
 } = todoApi

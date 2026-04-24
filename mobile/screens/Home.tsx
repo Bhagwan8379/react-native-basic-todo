@@ -1,15 +1,17 @@
-import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
-import { Button, Card, TextInput } from 'react-native-paper'
+import { Dimensions, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import React, { useEffect } from 'react'
+import { Button, Card, IconButton, TextInput } from 'react-native-paper'
 import z from 'zod'
 import { CREATE_TODO_REQUEST } from '../types/Todo'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useAddTodoMutation, useGetTodosQuery } from '../redux/todo.api'
+import EvilIcons from '@expo/vector-icons/EvilIcons';
+import { useAddTodoMutation, useGetTodosQuery, useLazyGetTodosQuery } from '../redux/todo.api'
+import { env } from '../config/env'
 
 const Home = () => {
     const [addTodo, { isLoading: addLoading }] = useAddTodoMutation()
-    const { data } = useGetTodosQuery()
+    const [readTodo, { data, isLoading }] = useLazyGetTodosQuery()
 
     const schema = z.object({
         task: z.string().min(3),
@@ -28,14 +30,18 @@ const Home = () => {
         try {
             await addTodo(todoData).unwrap()
             console.log('todo add success')
+            console.log(todoData)
         } catch (error) {
             console.log(error)
         }
 
     }
 
-
-    return <View style={{ margin: 10, justifyContent: 'center', height: '100%' }}>
+    useEffect(() => {
+        readTodo()
+    }, [])
+    console.log(data)
+    return <View style={{ margin: 10, flex: 1 }}>
 
         {/* <Card >  first way 1
             <Card.Content style={{ gap: 20 }}>
@@ -52,7 +58,7 @@ const Home = () => {
 
         <Card >
             <Card.Content style={{ gap: 20 }}>
-
+                <Text>{env.LIVE_URL}</Text>
                 {
                     ['task', "description", 'priority'].map((item: any) =>
                         <Controller
@@ -70,7 +76,30 @@ const Home = () => {
             </Card.Content>
         </Card>
 
-
+        <FlatList
+            // style={{ marginBottom: 75 }}
+            refreshControl={<RefreshControl refreshing={isLoading} onRefresh={readTodo} />}
+            data={data?.result}
+            renderItem={({ item }) => <Card style={{ margin: 10, backgroundColor: item.complete ? 'green' : '' }}>
+                <Card.Title title={item.task} />
+                <Card.Content style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
+                }}>
+                    <View>
+                        <Text>{item.description}</Text>
+                        <Text>{item.priority}</Text>
+                    </View>
+                    <View style={{ flexDirection: 'row' }}>
+                        <IconButton icon='check' mode='contained' />
+                        <IconButton icon='pencil' mode='contained' />
+                        <IconButton icon='trash-can' mode='contained' />
+                    </View>
+                </Card.Content>
+            </Card>}
+            keyExtractor={item => item?._id as unknown as string}
+        />
     </View>
 
 }
